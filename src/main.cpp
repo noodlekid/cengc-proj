@@ -1,34 +1,29 @@
 /**
- * @file rover_sweep_tracking.ino
- * @brief Stationary rover using DC motor sweep to find and track line
- * 
- * Hardware:
- * - KY-033 on A5
- * - M3: Sweep motor (rotates sensor)
- * - M1, M2: Drive motors (rotate rover base)
- * 
- * Behavior:
- * 1. Sweep sensor to find line
- * 2. Calculate which way to turn
- * 3. Rotate rover to face line
+ * @file main_lifting.cpp
+ * @brief Lifting robot using sweep sensor for line tracking
  */
 
 #include "motor_control.h"
 #include "line_detector.h"
 #include "sweep_sensor.h"
+#include "lifting_robot.h"
 #include <stdint.h>
 
-
 void alignToLine(uint8_t);
-DifferentialDrive rover(1, 2);
+
+// Lifting robot with motors on M1 (left) and M2 (right)
+LiftingRobot rover(1, 2, 400);  // 400ms = 1 rotation (calibrated)
+
+// Sweep motor on M3
 MotorController sweepMotor(3);
 
+// Line sensor on A5
 LineDetector sensor(A5, 255);
-SweepSensor sweepSensor(&sensor, &sweepMotor, 2000); 
+SweepSensor sweepSensor(&sensor, &sweepMotor, 2000);
 
 void setup() {
     Serial.begin(9600);
-    Serial.println("Rover Sweep Tracking");
+    Serial.println("Lifting Rover - Line Tracking");
     
     rover.begin();
     sweepSensor.begin();
@@ -37,20 +32,21 @@ void setup() {
 }
 
 void loop() {
-    int16_t position = sweepSensor.sweepLeftToRight(100);
+    // Sweep to find black line
+    Serial.println("Sweeping...");
+    int16_t position = sweepSensor.sweepLeftToRight(150);
     
     if (position < 0) {
-        position = sweepSensor.sweepRightToLeft(100);
+        position = sweepSensor.sweepRightToLeft(150);
     }
     
     if (position < 0) {
-        Serial.println("No line - staying still");
-        rover.stop();
+        Serial.println("No line found");
         delay(2000);
         return;
     }
     
-    Serial.print("Line at ");
+    Serial.print("Black line at ");
     Serial.print(position);
     Serial.println("%");
     
@@ -59,9 +55,6 @@ void loop() {
     delay(1000);
 }
 
-/**
- * @brief Rotate rover to align with detected line
- */
 void alignToLine(uint8_t position) {
     int8_t relative = sweepSensor.getRelativePosition();
     
@@ -69,37 +62,23 @@ void alignToLine(uint8_t position) {
     Serial.println(relative);
     
     if (abs(relative) < 15) {
-        Serial.println("Already aligned!");
-        rover.stop();
+        Serial.println("Aligned - moving forward");
+        rover.moveForward(2, 200);
         return;
     }
     
+    // Calculate turns needed
+    uint8_t turns = map(abs(relative), 0, 100, 1, 4);
+    
     if (relative > 0) {
-        Serial.println("Turn RIGHT");
-        rover.spinRight(100);
+        Serial.print("Turn RIGHT ");
+        Serial.print(turns);
+        Serial.println("x");
+        rover.turnRight(turns, 200);
     } else {
-        Serial.println("Turn LEFT");
-        rover.spinLeft(100);
-    }
-    
-    uint16_t turnTime = map(abs(relative), 0, 100, 100, 1500);
-    delay(turnTime);
-    
-    rover.stop();
-}
-
-/**
- * @brief Continuous tracking mode
- */
-void continuousMode() {
-    // Continuously sweep back and forth
-    if (sweepSensor.continuousSweep(255)) {
-        // Line found
-        uint8_t pos = sweepSensor.getLinePosition();
-        Serial.print("Line tracking at ");
-        Serial.print(pos);
-        Serial.println("%");
-        
-        // Could update rover orientation here
+        Serial.print("Turn LEFT ");
+        Serial.print(turns);
+        Serial.println("x");
+        rover.turnLeft(turns, 200);
     }
 }
