@@ -250,7 +250,6 @@ int8_t MultiLineDetector::getLinePosition() {
     
     for (uint8_t i = 0; i < numSensors_; i++) {
         if (sensors_[i] != nullptr && sensors_[i]->isLineDetected()) {
-            // Calculate position weight: -100 for leftmost, +100 for rightmost
             int16_t weight = map(i, 0, numSensors_ - 1, -100, 100);
             weightedSum += weight;
             activeCount++;
@@ -298,7 +297,7 @@ void MultiLineDetector::calibrateAll(bool onLight) {
     Serial.print(onLight ? "LIGHT" : "DARK");
     Serial.println(" surface...");
     
-    delay(1000);  // Give user time to position sensors
+    delay(1000); 
     
     for (uint8_t i = 0; i < numSensors_; i++) {
         if (sensors_[i] != nullptr) {

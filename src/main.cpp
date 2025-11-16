@@ -1,5 +1,5 @@
 /**
- * @file main_lifting.cpp
+ * @file main.cpp
  * @brief Lifting robot using sweep sensor for line tracking
  */
 
@@ -11,13 +11,10 @@
 
 void alignToLine(uint8_t);
 
-// Lifting robot with motors on M1 (left) and M2 (right)
-LiftingRobot rover(1, 2, 400);  // 400ms = 1 rotation (calibrated)
+LiftingRobot rover(1, 2, 400);
 
-// Sweep motor on M3
 MotorController sweepMotor(3);
 
-// Line sensor on A5
 LineDetector sensor(A5, 255);
 SweepSensor sweepSensor(&sensor, &sweepMotor, 2000);
 
@@ -32,7 +29,6 @@ void setup() {
 }
 
 void loop() {
-    // Sweep to find black line
     Serial.println("Sweeping...");
     int16_t position = sweepSensor.sweepLeftToRight(150);
     
@@ -67,7 +63,6 @@ void alignToLine(uint8_t position) {
         return;
     }
     
-    // Calculate turns needed
     uint8_t turns = map(abs(relative), 0, 100, 1, 4);
     
     if (relative > 0) {

@@ -1,13 +1,10 @@
 /**
- * @file MotorController.cpp
+ * @file motor_control.cpp
  * @brief Implementation of motor controller classes
  */
 
 #include "motor_control.h"
 
-// ============================================================================
-// MotorController Implementation
-// ============================================================================
 
 MotorController::MotorController(uint8_t motorPort, uint8_t defaultSpeed)
     : motorPort_(motorPort)
@@ -79,10 +76,6 @@ void MotorController::rampToSpeed(uint8_t targetSpeed, uint16_t rampTimeMs) {
 bool MotorController::isRunning() const {
     return isRunning_;
 }
-
-// ============================================================================
-// DifferentialDrive Implementation
-// ============================================================================
 
 DifferentialDrive::DifferentialDrive(uint8_t leftMotorPort, uint8_t rightMotorPort)
     : leftMotor_(leftMotorPort)
@@ -174,11 +167,9 @@ void DifferentialDrive::arcadeDrive(int16_t throttle, int16_t steering) {
     throttle = constrain(throttle, -255, 255);
     steering = constrain(steering, -255, 255);
     
-    // Calculate left and right speeds using arcade mixing
     int16_t leftSpeed = throttle + steering;
     int16_t rightSpeed = throttle - steering;
     
-    // Constrain to valid range
     leftSpeed = constrain(leftSpeed, -255, 255);
     rightSpeed = constrain(rightSpeed, -255, 255);
     
